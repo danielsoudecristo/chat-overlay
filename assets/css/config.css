@@ -145,6 +145,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .preview-frame { transform-origin: top center; flex: none; border-radius: 6px; overflow: hidden; outline: 1px dashed #4a4a5a; }
 .preview-frame iframe { display: block; border: 0; background: transparent; }
 
+.field .hint { margin: 0; }
+.tester-result { font-weight: 700; font-size: 13px; min-height: 18px; }
+.tester-result.blocked { color: #ff6b6b; }
+.tester-result.ok { color: #4ade80; }
+
 .help ol { margin: 8px 0; padding-left: 20px; }
 .help li { margin: 4px 0; }
 .help summary { cursor: pointer; font-weight: 700; }

@@ -34,6 +34,22 @@ de configuração, cole o link em **Editar um link existente**, ajuste e copie d
 | Avatar | mostrar/ocultar, tamanho, cor e espessura da moldura, moldura na cor do usuário |
 | Caixa | cor, opacidade, borda, arredondamento, sombra, barra na cor do usuário |
 | Emotes e filtros | tamanho dos emotes, 7TV/BTTV/FFZ, esconder `!comandos`, mostrar subs/raids, ignorar bots |
+| Filtro de palavrões | liga/desliga, lista editável, bloqueio de nomes, campo para testar uma mensagem |
+
+## Filtro de palavrões
+
+Se a mensagem tiver uma palavra da lista **em qualquer lugar** (começo, meio ou fim), ela
+inteira não aparece no overlay. O filtro reconhece:
+
+- acentos e MAIÚSCULAS (`MÉRDA`)
+- letras repetidas (`porraaaa`, `caaaralho`)
+- números e símbolos no lugar de letras (`p0rr4`, `m3rd@`)
+- plural (`merdas`)
+- palavra separada (`c a r a l h o`, `c.a.r.a.l.h.o`)
+- frases (`filho da puta`, `vai tomar no cu`)
+
+Palavras inocentes parecidas, como "cuidado", "computador" e "notário", **não** são bloqueadas.
+Na lista, `*` no fim significa "começa com" (`merd*` bloqueia merda, merdinha...).
 
 ## Estrutura
 

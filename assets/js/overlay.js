@@ -1,6 +1,7 @@
 // overlay.js — o chat que aparece no OBS.
 import { fromParams } from './settings.js';
 import { TwitchChat } from './twitch-chat.js';
+import { findBadWord } from './filter.js';
 import { getAvatar, loadBadges, badgeUrl, loadThirdPartyEmotes, renderMessage, escapeHtml } from './assets.js';
 
 const params = new URLSearchParams(location.search);
@@ -254,15 +255,24 @@ function isIgnored(login) {
   return list.includes((login || '').toLowerCase());
 }
 
+// Palavrão em qualquer lugar da mensagem (ou no nome) = mensagem bloqueada
+function isProfane(text, name) {
+  if (!S.filterBadWords) return false;
+  if (findBadWord(text, S.badWords)) return true;
+  return S.filterNames && !!name && !!findBadWord(name, S.badWords);
+}
+
 function onChatMessage(m) {
   if (isIgnored(m.login)) return;
   if (S.hideCommands && m.text.trim().startsWith('!')) return;
+  if (isProfane(m.text, m.displayName)) return;
   const { html, emoteOnly } = renderMessage(m.text, m.emotes, S.thirdPartyEmotes, S.maxChars, S.maxWords);
   addMessage({ ...m, html, emoteOnly });
 }
 
 function onChatEvent(e) {
   if (!S.showEvents) return;
+  if (isIgnored(e.login) || isProfane(e.text, e.displayName)) return;
   const { html } = e.text ? renderMessage(e.text, e.emotes, S.thirdPartyEmotes, S.maxChars, S.maxWords) : { html: '' };
   addMessage({ ...e, html, event: true, systemText: e.systemText });
 }
@@ -304,6 +314,8 @@ const DEMO = [
   { login: 'anabrkd', color: '#00FF7F', badges: [{ set: 'moderator', version: '1' }], text: 'DinoDance DinoDance', emotes: 'emotesv2_dcd06b30a5c24f6eb871e8f5edbd44f7:0-8,10-18' },
   { login: 'geoms_', color: '#B388FF', badges: [], text: 'Essa mensagem aqui é bem grande para mostrar como o texto encolhe sozinho quando alguém manda um textão no chat, sem cortar nada e sem quebrar o layout do overlay 👀' },
   { login: 'timeedukenobi', color: '#DAA520', badges: [], text: 'LUL LUL', emotes: '425618:0-2,4-6' },
+  // bloqueada pelo filtro de palavrões (não aparece quando o filtro está ligado)
+  { login: 'teste_filtro', color: '#FF0000', badges: [], text: 'boa noite p0rraaa' },
 ];
 let demoIndex = 0;
 

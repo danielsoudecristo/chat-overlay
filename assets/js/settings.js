@@ -1,5 +1,6 @@
 // settings.js — configurações do overlay: valores padrão, temas prontos,
 // esquema do formulário e conversão de/para a URL.
+import { DEFAULT_BAD_WORDS } from './filter.js';
 
 export const DEFAULTS = {
   // Canal
@@ -56,6 +57,11 @@ export const DEFAULTS = {
   hideCommands: true,     // esconde mensagens que começam com "!"
   ignoreUsers: 'nightbot,streamelements,streamlabs,moobot,fossabot,wizebot,sery_bot',
   showEvents: true,       // subs, raids, presentes
+
+  // Filtro de palavrões
+  filterBadWords: true,   // mensagem com palavrão não aparece
+  filterNames: true,      // também bloqueia nomes de usuário com palavrão
+  badWords: DEFAULT_BAD_WORDS,
 };
 
 // Temas prontos (só sobrescrevem a aparência)
@@ -175,6 +181,13 @@ export const SCHEMA = [
     { key: 'hideCommands', label: 'Esconder comandos (!comando)', type: 'checkbox' },
     { key: 'showEvents', label: 'Mostrar subs, raids e presentes', type: 'checkbox' },
     { key: 'ignoreUsers', label: 'Ignorar usuários (separados por vírgula)', type: 'textarea' },
+  ]},
+  { title: 'Filtro de palavrões', icon: '🚫', fields: [
+    { key: 'filterBadWords', label: 'Bloquear mensagens com palavrão', type: 'checkbox' },
+    { key: 'filterNames', label: 'Bloquear nomes de usuário com palavrão', type: 'checkbox' },
+    { key: 'badWords', label: 'Palavras bloqueadas (separadas por vírgula)', type: 'textarea', rows: 6,
+      hint: 'Use * no fim para "começa com" (ex.: merd* bloqueia merda, merdinha). Frases também funcionam: filho da puta. Acentos, MAIÚSCULAS, letras repetidas (porraaa) e números (p0rr4) são detectados.' },
+    { key: '_tester', label: 'Testar uma mensagem', type: 'tester' },
   ]},
 ];
 

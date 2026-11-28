@@ -1,5 +1,6 @@
 // config.js — página de configuração: formulário, temas, prévia ao vivo e link.
 import { DEFAULTS, PRESETS, SCHEMA, toParams, fromParams, normalizeChannel } from './settings.js';
+import { findBadWord } from './filter.js';
 
 const STORE_KEY = 'chat-overlay-settings';
 const SIZE_KEY = 'chat-overlay-preview-size';
@@ -8,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 let S = loadSettings();
 let mode = 'demo';
 const inputs = new Map();   // key -> { set(value) }
+let testerRefresh = () => {};
 
 function loadSettings() {
   if (location.search.length > 1) return fromParams(location.search);
@@ -57,6 +59,23 @@ function buildField(f) {
     ]);
   }
 
+  if (f.type === 'tester') {
+    // Campo para testar se uma mensagem seria bloqueada pelo filtro
+    const input = el('input', { type: 'text', id, placeholder: 'Ex.: boa noite p0rraaa', spellcheck: 'false' });
+    const result = el('div', { class: 'tester-result' });
+    const run = () => {
+      const t = input.value.trim();
+      if (!t) { result.textContent = ''; result.className = 'tester-result'; return; }
+      const hit = S.filterBadWords ? findBadWord(t, S.badWords) : null;
+      result.className = 'tester-result ' + (hit ? 'blocked' : 'ok');
+      result.textContent = hit ? `🚫 Bloqueada (palavra: "${hit}")`
+        : (S.filterBadWords ? '✅ Aparece no overlay' : '⚠️ Filtro desligado: aparece no overlay');
+    };
+    input.addEventListener('input', run);
+    testerRefresh = run;
+    return el('div', { class: 'field' }, [el('label', { class: 'label', for: id, text: f.label }), input, result]);
+  }
+
   const valLabel = el('span', { class: 'val' });
   const label = el('label', { class: 'label', for: id }, [el('span', { text: f.label }), valLabel]);
   let control;
@@ -86,7 +105,7 @@ function buildField(f) {
     control = el('div', { class: 'color' }, [picker, hex]);
     inputs.set(f.key, { set: (v) => { picker.value = v; hex.value = v; } });
   } else if (f.type === 'textarea') {
-    control = el('textarea', { id, spellcheck: 'false' });
+    control = el('textarea', { id, spellcheck: 'false', rows: f.rows || 3 });
     control.addEventListener('input', () => onValue(control.value));
     inputs.set(f.key, { set: (v) => { control.value = v; } });
   } else {
@@ -100,7 +119,7 @@ function buildField(f) {
     control.addEventListener('change', commit);
     inputs.set(f.key, { set: (v) => { control.value = v; } });
   }
-  return el('div', { class: 'field' }, [label, control]);
+  return el('div', { class: 'field' }, [label, control, f.hint ? el('p', { class: 'hint', text: f.hint }) : null]);
 }
 
 function buildForm() {
@@ -174,6 +193,7 @@ function sendToPreview() {
 // ---------------------------------------------------------------------------
 function changed(key) {
   save();
+  testerRefresh();
   const url = overlayUrl();
   $('overlay-url').value = url;
   $('btn-open').href = url;
