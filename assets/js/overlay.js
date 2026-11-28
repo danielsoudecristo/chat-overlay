@@ -1,5 +1,5 @@
 // overlay.js — o chat que aparece no OBS.
-import { fromParams } from './settings.js';
+import { fromParams, loadRepoSettings } from './settings.js';
 import { TwitchChat } from './twitch-chat.js';
 import { findBadWord } from './filter.js';
 import { getAvatar, loadBadges, badgeUrl, loadThirdPartyEmotes, renderMessage, escapeHtml } from './assets.js';
@@ -283,6 +283,9 @@ function onChatEvent(e) {
 function connect() {
   if (chat) chat.close();
   chat = new TwitchChat(S.channel);
+  chat.addEventListener('status', e => setStatus(e.detail.connected
+    ? `✓ Conectado ao chat de #${S.channel} — esperando mensagens. No OBS esta página fica transparente.`
+    : `Reconectando ao chat de #${S.channel}...`, e.detail.connected));
   chat.addEventListener('message', e => onChatMessage(e.detail));
   chat.addEventListener('event', e => onChatEvent(e.detail));
   chat.addEventListener('room', e => {
@@ -338,12 +341,51 @@ window.addEventListener('message', (ev) => {
   if (!isDemo && S.channel !== oldChannel) { chatEl.innerHTML = ''; connect(); }
 });
 
-applyStyle();
-if (isDemo) {
-  loadBadges(S.channel);
-  loadThirdPartyEmotes(null);
-  for (let i = 0; i < 4; i++) demoTick();
-  setInterval(demoTick, 2600);
-} else {
-  connect();
+// ---------------------------------------------------------------------------
+// Aviso de status quando o link é aberto num navegador comum (fora do OBS),
+// para não parecer que a página "não funciona" — no OBS ela fica transparente.
+// ---------------------------------------------------------------------------
+const inObs = !!window.obsstudio;
+const statusEl = document.getElementById('status');
+function setStatus(text, ok) {
+  if (inObs || isPreview || isDemo || !statusEl) return;
+  statusEl.hidden = false;
+  statusEl.className = 'status ' + (ok ? 'ok' : 'wait');
+  statusEl.textContent = text;
 }
+
+// ---------------------------------------------------------------------------
+// Atualização automática: relê config.json e palavroes.txt do repositório.
+// Assim o link do OBS nunca muda — basta editar os arquivos no GitHub.
+// ---------------------------------------------------------------------------
+const RELOAD_MS = 60 * 1000;
+let lastRepoJson = '';
+
+async function refreshFromRepo(first = false) {
+  const base = await loadRepoSettings();
+  const next = fromParams(location.search, base);   // parâmetros do link têm prioridade
+  const json = JSON.stringify(next);
+  if (json === lastRepoJson) return;
+  lastRepoJson = json;
+  const oldChannel = S.channel;
+  S = next;
+  applyStyle();
+  if (!first && !isDemo && S.channel !== oldChannel) { chatEl.innerHTML = ''; connect(); }
+}
+
+async function start() {
+  applyStyle();
+  await refreshFromRepo(true);
+  if (isDemo) {
+    loadBadges(S.channel);
+    loadThirdPartyEmotes(null);
+    for (let i = 0; i < 4; i++) demoTick();
+    setInterval(demoTick, 2600);
+  } else {
+    setStatus(`Conectando ao chat de #${S.channel}...`, false);
+    connect();
+  }
+  if (!isPreview) setInterval(() => refreshFromRepo(), RELOAD_MS);
+}
+
+start();

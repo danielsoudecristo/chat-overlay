@@ -194,9 +194,10 @@ export const SCHEMA = [
 // ---------------------------------------------------------------------------
 // URL <-> configurações. Só vão para a URL os valores diferentes do padrão.
 // ---------------------------------------------------------------------------
-export function fromParams(search) {
+// base: configurações de partida (padrão + config.json do repositório)
+export function fromParams(search, base = DEFAULTS) {
   const p = new URLSearchParams(search);
-  const s = { ...DEFAULTS };
+  const s = { ...base };
   for (const [key, def] of Object.entries(DEFAULTS)) {
     if (!p.has(key)) continue;
     const raw = p.get(key);
@@ -207,6 +208,74 @@ export function fromParams(search) {
   }
   s.channel = normalizeChannel(s.channel) || DEFAULTS.channel;
   return s;
+}
+
+// Aceita do config.json só chaves conhecidas e do tipo certo
+export function sanitize(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  for (const [key, def] of Object.entries(DEFAULTS)) {
+    const v = obj[key];
+    if (v === undefined || typeof v !== typeof def) continue;
+    if (typeof def === 'string' && def.startsWith('#') && !/^#[0-9a-f]{6}$/i.test(v)) continue;
+    out[key] = v;
+  }
+  return out;
+}
+
+// Só o que é diferente do padrão (para gerar o config.json)
+export function diffFromDefaults(s, skip = []) {
+  const out = {};
+  for (const [key, def] of Object.entries(DEFAULTS)) {
+    if (skip.includes(key)) continue;
+    if (s[key] !== undefined && s[key] !== def) out[key] = s[key];
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Configuração salva no repositório (link curto que nunca muda)
+//   config.json   -> aparência e opções
+//   palavroes.txt -> lista de palavrões, uma por linha
+// ---------------------------------------------------------------------------
+const bust = () => 'v=' + Date.now();   // evita pegar versão antiga do cache
+
+export async function fetchRepoConfig() {
+  try {
+    const r = await fetch(new URL('config.json?' + bust(), document.baseURI), { cache: 'no-store' });
+    if (r.ok) return sanitize(await r.json());
+  } catch { /* sem config.json: usa o padrão */ }
+  return {};
+}
+
+export async function fetchRepoBadWords() {
+  try {
+    const r = await fetch(new URL('palavroes.txt?' + bust(), document.baseURI), { cache: 'no-store' });
+    if (!r.ok) return null;
+    return parseWordList(await r.text());
+  } catch { return null; }
+}
+
+// "porra\ncaralho  # comentário\nfilho da puta" -> "porra, caralho, filho da puta"
+export function parseWordList(text) {
+  return String(text).split(/\r?\n/)
+    .map(l => l.replace(/#.*/, '').trim())
+    .flatMap(l => l.split(','))
+    .map(w => w.trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
+export function toWordFile(list) {
+  return String(list).split(/[,;\n]+/).map(w => w.trim()).filter(Boolean).join('\n') + '\n';
+}
+
+// padrão < config.json < palavroes.txt < parâmetros do link
+export async function loadRepoSettings() {
+  const [cfg, words] = await Promise.all([fetchRepoConfig(), fetchRepoBadWords()]);
+  const base = { ...DEFAULTS, ...cfg };
+  if (words) base.badWords = words;
+  return base;
 }
 
 export function toParams(s) {

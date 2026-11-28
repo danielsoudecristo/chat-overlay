@@ -127,6 +127,16 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .url-box label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12.5px; }
 .url-box input { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
 
+.save-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.save-status { font-weight: 700; font-size: 13px; margin-bottom: 10px; color: #4ade80; }
+.save-status.dirty { color: #fbbf24; }
+.save-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.save-actions .btn.attention { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251, 191, 36, .25); }
+.save-box .hint { margin: 10px 0 0; }
+.long-link { margin-top: 12px; }
+.long-link summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.long-link .row { margin-top: 8px; }
+
 .preview-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .segmented { display: inline-flex; background: #101016; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
 .segmented button {

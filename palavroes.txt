@@ -1,0 +1,70 @@
+# ============================================================
+#  LISTA DE PALAVRÕES DO OVERLAY
+#  Mensagem com qualquer palavra daqui NÃO aparece no overlay.
+#
+#  - Uma palavra (ou frase) por linha.
+#  - Linhas começando com # são ignoradas (comentários).
+#  - Acentos, MAIÚSCULAS, letras repetidas (porraaa) e números
+#    no lugar de letras (p0rr4) já são detectados sozinhos.
+#  - Use * no fim para "começa com": merd* bloqueia merda, merdinha...
+#
+#  Depois de salvar (Commit changes), o overlay atualiza sozinho
+#  em 1 a 2 minutos. Não precisa mexer no link do OBS.
+# ============================================================
+
+porra
+caralho
+karalho
+buceta
+boceta
+puta
+puto
+putaria
+merda
+bosta
+foda
+fodase
+foda-se
+foder
+fode
+fodido
+fodida
+fuder
+fude
+fudeu
+fudido
+fudida
+fdp
+filho da puta
+pqp
+vsf
+vtnc
+tnc
+vai se foder
+vai tomar no cu
+cu
+cuzao
+cuzão
+arrombado
+arrombada
+desgraçado
+desgraçada
+otario
+otária
+babaca
+cacete
+vagabundo
+vagabunda
+corno
+retardado
+retardada
+viado
+pau no cu
+piroca
+xoxota
+xereca
+punheta
+siririca
+prostituta
+
+# ---- adicione suas palavras abaixo ----

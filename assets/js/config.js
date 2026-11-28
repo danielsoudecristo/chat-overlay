@@ -1,27 +1,61 @@
 // config.js — página de configuração: formulário, temas, prévia ao vivo e link.
-import { DEFAULTS, PRESETS, SCHEMA, toParams, fromParams, normalizeChannel } from './settings.js';
+import { DEFAULTS, PRESETS, SCHEMA, toParams, fromParams, normalizeChannel,
+         loadRepoSettings, diffFromDefaults, toWordFile } from './settings.js';
 import { findBadWord } from './filter.js';
 
-const STORE_KEY = 'chat-overlay-settings';
 const SIZE_KEY = 'chat-overlay-preview-size';
 const $ = (id) => document.getElementById(id);
 
-let S = loadSettings();
+let S = { ...DEFAULTS };        // o que está na tela
+let repoBase = { ...DEFAULTS }; // o que está salvo no GitHub (config.json + palavroes.txt)
 let mode = 'demo';
 const inputs = new Map();   // key -> { set(value) }
 let testerRefresh = () => {};
 
-function loadSettings() {
-  if (location.search.length > 1) return fromParams(location.search);
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (saved) return { ...DEFAULTS, ...saved };
-  } catch { /* ignora */ }
-  return { ...DEFAULTS };
+// Repositório no GitHub (dono/nome), descoberto pelo endereço do site
+function repoInfo() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (m) {
+    const repo = location.pathname.split('/').filter(Boolean)[0] || `${m[1]}.github.io`;
+    return { owner: m[1], repo };
+  }
+  return { owner: 'danielsoudecristo', repo: 'chat-overlay' };
+}
+const editUrl = (file) => {
+  const { owner, repo } = repoInfo();
+  return `https://github.com/${owner}/${repo}/edit/main/${file}`;
+};
+
+function configJson() {
+  return JSON.stringify(diffFromDefaults(S, ['badWords']), null, 2) + '\n';
+}
+
+function wordsFile() {
+  return '# Lista de palavrões do overlay — uma por linha. Linhas com # são ignoradas.\n' +
+         '# Use * no fim para "começa com" (ex.: merd*).\n\n' + toWordFile(S.badWords);
+}
+
+const normWords = (s) => String(s).split(/[,;\n]+/).map(w => w.trim().toLowerCase()).filter(Boolean).join(',');
+
+function updateSaveStatus() {
+  const cfgDirty = JSON.stringify(diffFromDefaults(S, ['badWords'])) !==
+                   JSON.stringify(diffFromDefaults(repoBase, ['badWords']));
+  const wordsDirty = normWords(S.badWords) !== normWords(repoBase.badWords);
+  const st = $('save-status');
+  st.classList.toggle('dirty', cfgDirty || wordsDirty);
+  st.textContent = cfgDirty || wordsDirty
+    ? `⚠ Mudanças ainda não salvas: ${[cfgDirty && 'aparência', wordsDirty && 'palavrões'].filter(Boolean).join(' e ')}. Clique no botão destacado.`
+    : '✓ Tudo salvo. O overlay do OBS está usando estas configurações.';
+  $('btn-save-config').classList.toggle('attention', cfgDirty);
+  $('btn-save-words').classList.toggle('attention', wordsDirty);
 }
 
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch { /* ignora */ }
+  updateSaveStatus();
+}
+
+function shortUrl() {
+  return new URL('overlay.html', location.href).toString();
 }
 
 function overlayUrl(extra = '') {
@@ -194,9 +228,9 @@ function sendToPreview() {
 function changed(key) {
   save();
   testerRefresh();
-  const url = overlayUrl();
-  $('overlay-url').value = url;
-  $('btn-open').href = url;
+  $('overlay-url').value = shortUrl();
+  $('btn-open').href = shortUrl();
+  $('overlay-url-long').value = overlayUrl();
   if (key === 'channel' && mode === 'live') loadPreview();
   else sendToPreview();
 }
@@ -210,7 +244,24 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-function init() {
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = el('textarea');
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+async function init() {
+  // começa com o que está salvo no GitHub (config.json + palavroes.txt)
+  repoBase = await loadRepoSettings();
+  S = location.search.length > 1 ? fromParams(location.search, repoBase) : { ...repoBase };
+
   buildPresets();
   buildForm();
   fillForm();
@@ -236,10 +287,28 @@ function init() {
   }
 
   $('btn-copy').addEventListener('click', async () => {
-    const url = $('overlay-url').value;
-    try { await navigator.clipboard.writeText(url); }
-    catch { $('overlay-url').select(); document.execCommand('copy'); }
+    await copyText(shortUrl());
     toast('Link copiado! Cole no OBS em Fonte de navegador.');
+  });
+  $('btn-copy-long').addEventListener('click', async () => {
+    await copyText(overlayUrl());
+    toast('Link longo copiado.');
+  });
+
+  // Salvar no GitHub: copia o conteúdo e abre o arquivo para editar
+  $('btn-save-config').addEventListener('click', async () => {
+    await copyText(configJson());
+    window.open(editUrl('config.json'), '_blank', 'noopener');
+    toast('Copiado! No GitHub: Ctrl+A, Ctrl+V e Commit changes.');
+    repoBase = { ...repoBase, ...S, badWords: repoBase.badWords };
+    updateSaveStatus();
+  });
+  $('btn-save-words').addEventListener('click', async () => {
+    await copyText(wordsFile());
+    window.open(editUrl('palavroes.txt'), '_blank', 'noopener');
+    toast('Lista copiada! No GitHub: Ctrl+A, Ctrl+V e Commit changes.');
+    repoBase = { ...repoBase, badWords: S.badWords };
+    updateSaveStatus();
   });
 
   $('btn-reset').addEventListener('click', () => {
@@ -253,7 +322,7 @@ function init() {
   $('btn-import').addEventListener('click', () => {
     try {
       const u = new URL($('import-url').value.trim());
-      S = fromParams(u.search);
+      S = fromParams(u.search, repoBase);
       fillForm();
       changed('import');
       loadPreview();
@@ -266,7 +335,6 @@ function init() {
   changed('init');
   layoutPreview();
   loadPreview();
-  // limpa a URL da página (as configurações ficam salvas no navegador)
   if (location.search) history.replaceState(null, '', location.pathname);
 }
 

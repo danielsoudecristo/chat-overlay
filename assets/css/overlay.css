@@ -196,6 +196,24 @@ body[data-align="right"][data-avatar="0"] .bubble { padding-right: .85em; }
 .msg.event .system { display: block; font-size: .82em; opacity: .95; }
 .msg.event .system + .text { display: block; margin-top: .2em; }
 
+/* Aviso de status (só aparece fora do OBS) */
+.status {
+  position: fixed;
+  top: 12px; left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font: 600 14px 'Segoe UI', sans-serif;
+  color: #fff;
+  background: #333;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  z-index: 10;
+}
+.status.ok { background: #16a34a; }
+.status.wait { background: #ca8a04; }
+.status[hidden] { display: none; }
+
 /* ------------------------------------------------------------------ */
 /* Animações                                                           */
 /* ------------------------------------------------------------------ */

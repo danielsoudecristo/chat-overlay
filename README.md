@@ -21,8 +21,14 @@ do Social Stream Ninja.
    (ou o tamanho que você usou na prévia), e **apague o CSS personalizado**.
 5. Posicione a fonte na área preta da cena.
 
-Todas as configurações ficam dentro do próprio link. Para mudar algo depois, abra a página
-de configuração, cole o link em **Editar um link existente**, ajuste e copie de novo.
+O link do OBS é **fixo e curto** (`.../overlay.html`) e nunca precisa ser trocado. As configurações
+ficam em dois arquivos deste repositório, e o overlay os relê sozinho a cada minuto:
+
+- **`config.json`**: aparência e opções. Na página de configuração, clique em **Salvar aparência no GitHub**.
+- **`palavroes.txt`**: lista de palavrões, uma por linha. Pode ser editada direto no GitHub (ícone de lápis)
+  ou pelo botão **Salvar palavrões no GitHub**.
+
+Depois de salvar (**Commit changes**), o overlay do OBS se atualiza em 1 a 2 minutos.
 
 ## Configurações disponíveis
 

@@ -33,8 +33,8 @@
       </section>
       <div id="form"></div>
       <section class="card">
-        <h2>📥 Editar um link existente</h2>
-        <p class="hint">Cole aqui o link do overlay que já está no OBS para carregar as configurações dele.</p>
+        <h2>📥 Carregar um link longo antigo</h2>
+        <p class="hint">Tem um link antigo grandão (com as configurações dentro)? Cole aqui para carregar tudo, inclusive as palavras que você adicionou. Depois clique em <b>Salvar no GitHub</b> e passe a usar o link curto.</p>
         <div class="row">
           <input type="text" id="import-url" placeholder="https://.../overlay.html?...">
           <button class="btn" id="btn-import" type="button">Carregar</button>
@@ -44,11 +44,31 @@
 
     <section class="stage">
       <div class="url-box">
-        <label for="overlay-url">Link do overlay — cole no OBS em <b>Fonte de navegador</b></label>
+        <label for="overlay-url">Link do overlay — <b>fixo, nunca muda</b>. Cole uma vez no OBS em <b>Fonte de navegador</b></label>
         <div class="row">
           <input type="text" id="overlay-url" readonly>
           <button class="btn primary" id="btn-copy" type="button">Copiar link</button>
         </div>
+
+        <div class="save-box" id="save-box">
+          <div class="save-status" id="save-status">✓ Tudo salvo. O overlay do OBS está usando estas configurações.</div>
+          <div class="save-actions">
+            <button class="btn" id="btn-save-config" type="button">💾 Salvar aparência no GitHub</button>
+            <button class="btn" id="btn-save-words" type="button">🚫 Salvar palavrões no GitHub</button>
+          </div>
+          <p class="hint">
+            Ao clicar, o conteúdo é <b>copiado</b> e o arquivo abre no GitHub. Lá: <b>Ctrl+A</b> → <b>Ctrl+V</b> →
+            <b>Commit changes</b>. Em 1 a 2 minutos o overlay do OBS atualiza sozinho, sem trocar o link.
+          </p>
+        </div>
+
+        <details class="long-link">
+          <summary>Link alternativo com tudo dentro (não precisa salvar no GitHub)</summary>
+          <div class="row">
+            <input type="text" id="overlay-url-long" readonly>
+            <button class="btn" id="btn-copy-long" type="button">Copiar</button>
+          </div>
+        </details>
       </div>
 
       <div class="preview-toolbar">
@@ -77,7 +97,7 @@
           <li>Apague o texto do campo <b>CSS personalizado</b> (o overlay já é transparente).</li>
           <li>Posicione na área preta da cena, ao lado do vídeo. Pronto!</li>
         </ol>
-        <p class="hint">Mudou alguma configuração? Copie o link novo e troque no OBS (ou clique em <b>Atualizar</b> nas propriedades da fonte).</p>
+        <p class="hint">Mudou alguma configuração? Use os botões <b>Salvar no GitHub</b>. O link do OBS continua o mesmo.</p>
       </details>
     </section>
   </main>
