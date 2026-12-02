@@ -73,5 +73,6 @@ eu
 volto
 indo
 aqui
-
+Daniel
+Sabrina
 # ---- adicione suas palavras abaixo ----
