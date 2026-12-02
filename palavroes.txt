@@ -75,4 +75,7 @@ indo
 aqui
 Daniel
 Sabrina
+vocês
+vcs
+
 # ---- adicione suas palavras abaixo ----
