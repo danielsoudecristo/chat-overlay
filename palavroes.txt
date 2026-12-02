@@ -72,5 +72,6 @@ vou
 eu
 volto
 indo
+aqui
 
 # ---- adicione suas palavras abaixo ----
